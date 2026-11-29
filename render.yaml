@@ -1,0 +1,165 @@
+# ESOKONI on Render - created by build_esokoni_deploy_render.py
+# Render dashboard -> New -> Blueprint -> pick this GitHub repo.
+# Region frankfurt is the closest Render region to Uganda.
+# Secrets (e-mail, Pesapal, R2 keys...) are NOT here: add them to the "esokoni-shared"
+# environment group in the dashboard (see DEPLOY.md, step 4).
+
+envVarGroups:
+  - name: esokoni-shared
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ESOKONI_ENCRYPTION_KEY        # protects 2FA secrets. NEVER change it after going live.
+        generateValue: true
+      - key: ALLOWED_HOSTS
+        value: api.esokoni.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://esokoni.com,https://www.esokoni.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://api.esokoni.com,https://esokoni.com,https://www.esokoni.com
+      - key: ESOKONI_SITE_URL
+        value: https://esokoni.com
+      - key: ESOKONI_STAFF_2FA
+        value: "True"
+      - key: ESOKONI_AUTO_APPROVE
+        value: "False"
+      # Messages are sent straight away; the 15-minute job retries any that failed.
+      - key: COMMS_DELIVERY_MODE
+        value: inline
+      # E-mail through Brevo (login and SMTP key go in the dashboard)
+      - key: EMAIL_BACKEND
+        value: django.core.mail.backends.smtp.EmailBackend
+      - key: EMAIL_HOST
+        value: smtp-relay.brevo.com
+      - key: EMAIL_PORT
+        value: "587"
+      - key: EMAIL_USE_TLS
+        value: "True"
+      - key: DEFAULT_FROM_EMAIL
+        value: ESOKONI <no-reply@esokoni.com>
+      - key: ESOKONI_EMAIL_NOTIFICATIONS
+        value: "True"
+      - key: ESOKONI_SALES_EMAIL
+        value: sales@esokoni.com
+      # Payments stay in SANDBOX until Pesapal approves the merchant account.
+      - key: PESAPAL_ENV
+        value: sandbox
+      # Photos on Cloudflare R2 (account id and keys go in the dashboard)
+      - key: R2_BUCKET
+        value: esokoni-media
+      - key: R2_PRIVATE_BUCKET
+        value: esokoni-private
+      - key: R2_PUBLIC_DOMAIN
+        value: media.esokoni.com
+      - key: ESOKONI_CURRENCY
+        value: UGX
+
+databases:
+  - name: esokoni-db
+    databaseName: esokoni
+    user: esokoni
+    region: frankfurt
+    plan: 0.1c-256mb               # Basic-256mb. Move up to 0.5c-1g (Basic-1gb) when traffic grows.
+    postgresMajorVersion: "17"
+
+services:
+  # ---------------- Django API: https://api.esokoni.com ----------------
+  - type: web
+    name: esokoni-api
+    runtime: python
+    region: frankfurt
+    plan: 0.5c-512mb               # Starter
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    preDeployCommand: python manage.py migrate --noinput
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+    healthCheckPath: /api/v1/health/
+    domains:
+      - api.esokoni.com
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: esokoni-db
+          property: connectionString
+      - fromGroup: esokoni-shared
+
+  # ---------------- Next.js website: https://esokoni.com ----------------
+  - type: web
+    name: esokoni-web
+    runtime: node
+    region: frankfurt
+    plan: 0.5c-512mb               # Starter
+    rootDir: frontend
+    buildCommand: npm install --no-audit --no-fund && npm run build
+    startCommand: npm run start
+    healthCheckPath: /robots.txt
+    domains:
+      - esokoni.com
+      - www.esokoni.com
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: API_URL
+        value: https://api.esokoni.com
+      - key: NEXT_PUBLIC_API_URL
+        value: https://api.esokoni.com
+      - key: NEXT_PUBLIC_SITE_URL
+        value: https://esokoni.com
+      - key: NEXT_PUBLIC_APP_URL
+        value: https://esokoni.com
+      - key: NEXT_PUBLIC_MEDIA_URL
+        value: https://media.esokoni.com
+      - key: NEXT_PUBLIC_CURRENCY
+        value: UGX
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+
+  # ---------------- Scheduled jobs (times are UTC; Kampala = UTC+3) ----------------
+  - type: cron
+    name: esokoni-outbox
+    runtime: python
+    region: frankfurt
+    schedule: "*/15 * * * *"        # retry e-mails/SMS that failed
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python manage.py process_outbox
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: esokoni-db
+          property: connectionString
+      - fromGroup: esokoni-shared
+
+  - type: cron
+    name: esokoni-hourly
+    runtime: python
+    region: frankfurt
+    schedule: "7 * * * *"           # saved-search alerts
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python manage.py send_saved_search_alerts
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: esokoni-db
+          property: connectionString
+      - fromGroup: esokoni-shared
+
+  - type: cron
+    name: esokoni-daily
+    runtime: python
+    region: frankfurt
+    schedule: "5 0 * * *"           # 03:05 Kampala time
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python manage.py expire_listings && python manage.py admin_daily && python manage.py billing_daily && python manage.py promotion_reminders
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: esokoni-db
+          property: connectionString
+      - fromGroup: esokoni-shared

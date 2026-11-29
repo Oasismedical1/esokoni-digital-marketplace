@@ -1,0 +1,1 @@
+{% autoescape off %}ESOKONI code: {{ code }}. Valid {{ minutes }} min. Never share it; ESOKONI staff will never ask for it.{% endautoescape %}

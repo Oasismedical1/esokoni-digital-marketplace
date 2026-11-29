@@ -1,0 +1,14 @@
+{% autoescape off %}Hello {{ first_name|default:"there" }},
+
+{{ title }}
+{% if body %}
+{{ body }}
+{% endif %}{% for item in items %}
+- {{ item.title }}{% if item.price %} ({{ item.price }}){% endif %}: {{ item.url }}{% endfor %}
+{% if url %}
+Open: {{ url }}
+{% endif %}
+--
+ESOKONI - Building connections. Creating opportunities.
+Automated message. Manage your messages at {{ site }}/settings/communication
+{% endautoescape %}

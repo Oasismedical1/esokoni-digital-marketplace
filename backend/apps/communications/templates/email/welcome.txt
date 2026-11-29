@@ -1,0 +1,11 @@
+{% autoescape off %}Welcome to ESOKONI, {{ first_name|default:"friend" }}!
+
+Your marketplace for discovering opportunities, advertising products and connecting with buyers and sellers.
+Start exploring, create your first advertisement or set up your business storefront.
+{% if code %}
+Your e-mail confirmation code: {{ code }} (expires in {{ minutes }} minutes)
+{% endif %}
+{{ url }}
+
+Building connections. Creating opportunities.
+{% endautoescape %}

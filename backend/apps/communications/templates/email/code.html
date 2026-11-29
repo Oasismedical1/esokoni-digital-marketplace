@@ -1,0 +1,8 @@
+{% extends "email/base.html" %}
+{% block content %}
+<h1 style="font-size:20px;margin:0 0 12px 0;color:#0f5132;">{{ title }}</h1>
+<p style="margin:0 0 12px 0;">Hello {{ first_name|default:"there" }}, use this code in ESOKONI:</p>
+<p style="font-size:30px;font-weight:bold;letter-spacing:6px;margin:0 0 12px 0;color:#0f5132;">{{ code }}</p>
+<p style="margin:0 0 12px 0;font-size:14px;color:#5f6b64;">It expires in {{ minutes }} minutes. ESOKONI staff will never ask you for this code.
+If you did not ask for it, you can ignore this message{% if purpose == "password_reset" %} - your password has not changed{% endif %}.</p>
+{% endblock %}

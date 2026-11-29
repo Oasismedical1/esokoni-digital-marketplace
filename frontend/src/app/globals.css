@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/*
+ * ESOKONI design tokens (Stage 9.1). Colours sampled from the ESOKONI logo.
+ *   navy-800 #0A1250  brand / text / header
+ *   emerald-500 #00A86B  brand accent; emerald-700 #007A4E for buttons and links (readable white text)
+ *   gold-500 #C9A24A  promotions and highlights only (navy text on gold, never gold text on white)
+ *   neutral #F3F5F7  page background
+ * Use: bg-navy-800, text-emerald-700, bg-gold-100, rounded-card, shadow-card ...
+ */
+@theme {
+  --color-navy-50: #eef0fa;
+  --color-navy-100: #d9ddf2;
+  --color-navy-200: #b3bbe5;
+  --color-navy-300: #8590d1;
+  --color-navy-400: #4f5bb0;
+  --color-navy-500: #2a3590;
+  --color-navy-600: #1a2473;
+  --color-navy-700: #121a60;
+  --color-navy-800: #0a1250;
+  --color-navy-900: #070c38;
+  --color-navy-950: #04071f;
+
+  --color-emerald-50: #e6f8f0;
+  --color-emerald-100: #c2eedb;
+  --color-emerald-200: #8addbb;
+  --color-emerald-300: #4cc795;
+  --color-emerald-400: #1fb57a;
+  --color-emerald-500: #00a86b;
+  --color-emerald-600: #008f5b;
+  --color-emerald-700: #007a4e;
+  --color-emerald-800: #00603d;
+  --color-emerald-900: #004a2f;
+
+  --color-gold-50: #fbf6ea;
+  --color-gold-100: #f5e9c8;
+  --color-gold-200: #ebd493;
+  --color-gold-300: #dfbc62;
+  --color-gold-400: #d4ac52;
+  --color-gold-500: #c9a24a;
+  --color-gold-600: #a8832f;
+  --color-gold-700: #8a6a22;
+  --color-gold-800: #6b511a;
+  --color-gold-900: #4d3a13;
+
+  --color-surface: #f3f5f7;
+  --color-ink: #0a1250;
+  --color-muted: #5b6478;
+  --color-line: #e3e7ee;
+  --color-danger: #c0392b;
+  --color-danger-soft: #fdecea;
+  --color-warning: #b7791f;
+  --color-warning-soft: #fff7e6;
+
+  --font-sans: var(--font-esokoni), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(10 18 80 / 0.06), 0 4px 16px rgb(10 18 80 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(10 18 80 / 0.08), 0 12px 32px rgb(10 18 80 / 0.12);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-emerald-400);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

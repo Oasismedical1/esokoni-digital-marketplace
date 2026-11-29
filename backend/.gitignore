@@ -1,0 +1,35 @@
+# Secrets - never upload
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Django
+media/
+staticfiles/
+*.sqlite3
+_backup_stage*/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Private uploads (IDs, licences) - never upload
+private_media/
+_backup_stage5b/
+_backup_stage4c/
+_backup_buyer/
+_backup_stage6/
+_backup_stage7a/
+_backup_stage7b/
+_backup_stage8/
+_backup_stage8b/
+_backup_stage8c/

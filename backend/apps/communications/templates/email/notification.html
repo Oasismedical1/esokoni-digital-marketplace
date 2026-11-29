@@ -1,0 +1,16 @@
+{% extends "email/base.html" %}
+{% block content %}
+<p style="margin:0 0 6px 0;">Hello {{ first_name|default:"there" }},</p>
+<h1 style="font-size:20px;margin:12px 0;color:#0f5132;">{{ title }}</h1>
+{% if body %}<p style="margin:0 0 12px 0;">{{ body|linebreaksbr }}</p>{% endif %}
+{% if items %}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 4px 0;">
+  {% for item in items %}
+  <tr><td style="padding:8px 0;border-bottom:1px solid #e6ebe8;">
+    <a href="{{ item.url }}" style="color:#0f5132;font-weight:bold;text-decoration:none;">{{ item.title }}</a>
+    {% if item.price %}<br><span style="color:#5f6b64;font-size:14px;">{{ item.price }}</span>{% endif %}
+  </td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

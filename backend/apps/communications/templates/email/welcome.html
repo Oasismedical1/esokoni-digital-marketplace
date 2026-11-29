@@ -1,0 +1,11 @@
+{% extends "email/base.html" %}
+{% block content %}
+<p style="margin:0 0 6px 0;font-size:13px;color:#5f6b64;letter-spacing:1px;">WELCOME</p>
+<h1 style="font-size:24px;margin:6px 0 14px 0;color:#0f5132;">Welcome to ESOKONI, {{ first_name|default:"friend" }}!</h1>
+<p style="margin:0 0 12px 0;">Your marketplace for discovering opportunities, advertising products and connecting with buyers and sellers.</p>
+<p style="margin:0 0 12px 0;">Start exploring, create your first advertisement or set up your business storefront.</p>
+{% if code %}<p style="margin:16px 0 6px 0;">To confirm this e-mail address, enter this code in ESOKONI:</p>
+<p style="font-size:28px;font-weight:bold;letter-spacing:6px;margin:0 0 12px 0;color:#0f5132;">{{ code }}</p>
+<p style="margin:0;font-size:13px;color:#5f6b64;">The code expires in {{ minutes }} minutes.</p>{% endif %}
+<p style="margin:16px 0 0 0;font-weight:bold;">Building connections. Creating opportunities.</p>
+{% endblock %}

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>{{ subject }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f5f4;font-family:Arial,Helvetica,sans-serif;color:#1f2a24;">
+<span style="display:none;max-height:0;overflow:hidden;">{{ preheader }}</span>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f5f4;">
+  <tr><td align="center" style="padding:24px 12px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:10px;overflow:hidden;">
+      <tr><td style="background:#0f5132;padding:18px 24px;">
+        <span style="color:#ffffff;font-size:22px;font-weight:bold;letter-spacing:1px;">ESOKONI</span>
+      </td></tr>
+      <tr><td style="padding:28px 24px 8px 24px;font-size:16px;line-height:1.55;">
+        {% block content %}{{ content_html }}{% endblock %}
+      </td></tr>
+      {% if button_url %}
+      <tr><td style="padding:8px 24px 28px 24px;">
+        <a href="{{ button_url }}" style="display:inline-block;background:#198754;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:6px;">{{ button_label|default:"Open ESOKONI" }}</a>
+      </td></tr>
+      {% endif %}
+      <tr><td style="padding:18px 24px;background:#f8faf9;font-size:12px;line-height:1.5;color:#5f6b64;">
+        Building connections. Creating opportunities.<br>
+        {% if essential %}You receive this message because it concerns your ESOKONI account.{% else %}You can choose which messages you receive in <a href="{{ site }}/settings/communication" style="color:#198754;">Communication preferences</a>.{% endif %}<br>
+        Automated message from ESOKONI. Please do not reply.
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body>
+</html>

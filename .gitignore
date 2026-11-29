@@ -1,0 +1,27 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+.next/
+node_modules/
+media/
+staticfiles/
+.DS_Store
+# --- ESOKONI deploy ---
+.env.local
+.env.production
+.env.*.local
+private_media/
+_backup_*/
+categories.json
+
+.venv/
+venv/
+__pycache__/
+*.pyc
+stage2_backups/
+*.log
+coverage/
