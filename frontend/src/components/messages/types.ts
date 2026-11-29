@@ -1,3 +1,5 @@
+import type { ChatOrder } from "@/components/orders/types";
+
 export type ConversationRow = {
   id: number;
   subject: string;
@@ -11,5 +13,5 @@ export type ConversationRow = {
   created_at: string;
 };
 
-export type ChatMessage = { id: number; body: string; images: string[]; sender_name: string; mine: boolean; created_at: string };
+export type ChatMessage = { id: number; body: string; images: string[]; sender_name: string; mine: boolean; created_at: string; order?: ChatOrder | null };
 export type Conversation = ConversationRow & { messages: ChatMessage[] };

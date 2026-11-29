@@ -335,3 +335,10 @@ if not DEBUG:
         "loggers": {"django": {"handlers": ["console"], "level": "INFO", "propagate": False}},
     }
 # --- end ESOKONI deploy ---
+
+# --- ESOKONI Stage 8D orders ---
+INSTALLED_APPS += ["apps.orders"]
+ESOKONI_ORDERS_PER_DAY = config("ESOKONI_ORDERS_PER_DAY", default=10, cast=int)            # per buyer, stops fake orders
+ESOKONI_ORDER_AUTO_CANCEL_DAYS = config("ESOKONI_ORDER_AUTO_CANCEL_DAYS", default=3, cast=int)  # unanswered orders close
+ESOKONI_ORDER_AUTO_COMPLETE_DAYS = config("ESOKONI_ORDER_AUTO_COMPLETE_DAYS", default=7, cast=int)  # handed over -> received
+# --- end Stage 8D ---

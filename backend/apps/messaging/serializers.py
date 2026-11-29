@@ -17,10 +17,11 @@ class MessageSerializer(serializers.ModelSerializer):
     sender_name = serializers.SerializerMethodField()
     mine = serializers.SerializerMethodField()
     images = serializers.SerializerMethodField()
+    order = serializers.SerializerMethodField()
 
     class Meta:
         model = Message
-        fields = ["id", "body", "images", "sender_name", "mine", "created_at"]
+        fields = ["id", "body", "images", "sender_name", "mine", "created_at", "order"]
 
     def get_sender_name(self, obj):
         return obj.sender.first_name if obj.sender else "Deleted user"
@@ -28,6 +29,21 @@ class MessageSerializer(serializers.ModelSerializer):
     def get_mine(self, obj):
         req = self.context.get("request")
         return bool(req and obj.sender_id == req.user.id)
+
+    def get_order(self, obj):
+        """Stage 8D: the order card shown in the chat for an order step."""
+        from django.core.exceptions import ObjectDoesNotExist
+        try:
+            ev = obj.order_event
+        except (ObjectDoesNotExist, AttributeError):
+            return None
+        if ev is None:
+            return None
+        o = ev.order
+        total = o.total
+        return {"reference": o.reference, "kind": ev.kind, "status": o.status, "status_display": o.get_status_display(),
+                "title": o.title, "quantity": o.quantity, "fulfilment": o.fulfilment, "currency": o.currency,
+                "total": None if total is None else str(total)}
 
     def get_images(self, obj):
         req = self.context.get("request")
@@ -97,5 +113,5 @@ class ConversationDetailSerializer(ConversationSerializer):
         fields = ConversationSerializer.Meta.fields + ["messages"]
 
     def get_messages(self, obj):
-        qs = obj.messages.select_related("sender").prefetch_related("attachments").order_by("-created_at", "-id")[:200]
+        qs = obj.messages.select_related("sender", "order_event__order").prefetch_related("attachments").order_by("-created_at", "-id")[:200]
         return MessageSerializer(list(reversed(list(qs))), many=True, context=self.context).data

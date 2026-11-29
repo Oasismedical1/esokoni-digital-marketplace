@@ -156,7 +156,7 @@ services:
     schedule: "5 0 * * *"           # 03:05 Kampala time
     rootDir: backend
     buildCommand: pip install -r requirements.txt
-    startCommand: python manage.py expire_listings && python manage.py admin_daily && python manage.py billing_daily && python manage.py promotion_reminders
+    startCommand: python manage.py expire_listings && python manage.py admin_daily && python manage.py billing_daily && python manage.py promotion_reminders && python manage.py orders_daily
     envVars:
       - key: DATABASE_URL
         fromDatabase:

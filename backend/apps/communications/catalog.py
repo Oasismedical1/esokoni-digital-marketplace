@@ -11,6 +11,9 @@ CATEGORIES = {
     "enquiries": ("New enquiries", {
         "in_app": (True, True), "email": (True, False), "sms": (False, False), "whatsapp": (True, False),
         "push": (True, False)}),
+    "orders": ("Orders", {
+        "in_app": (True, True), "email": (True, False), "sms": (False, False), "whatsapp": (True, False),
+        "push": (True, False)}),
     "messages": ("Messages", {
         "in_app": (True, True), "email": (False, False), "sms": (False, False), "whatsapp": (False, False),
         "push": (True, False)}),
@@ -39,6 +42,7 @@ KIND_CATEGORY = {
     "subscription_activated": "payments", "subscription_renewal": "payments", "subscription_expired": "payments",
     "promotion_activated": "payments", "promotion_completed": "payments", "promotion_ending": "adverts",
     "new_inquiry": "enquiries",
+    "new_order": "orders", "order_update": "orders",
     "new_message": "messages", "inquiry_reply": "messages",
     "listing_submitted": "adverts", "listing_approved": "adverts", "listing_rejected": "adverts",
     "listing_suspended": "adverts", "listing_expiring": "adverts", "listing_expired": "adverts", "moderation": "adverts",
@@ -54,7 +58,7 @@ SENSITIVE_KEYS = ("code", "to", "reset_url", "verify_url")
 # menu filters in the notification centre (8.17): menu name -> categories
 MENU_FILTERS = {
     "adverts": ["adverts", "saved_ads", "saved_searches"],
-    "messages": ["messages", "enquiries"],
+    "messages": ["messages", "enquiries", "orders"],
     "payments": ["payments"],
     "account_security": ["account_security"],
     "business": ["business"],

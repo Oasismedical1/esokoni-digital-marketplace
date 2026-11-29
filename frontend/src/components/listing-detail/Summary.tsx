@@ -83,6 +83,11 @@ export function SellerCard({ listing: l }: { listing: ListingDetail }) {
         </div>
       </div>
       <ul className="mt-3 space-y-1 text-sm">
+        {s.rating && s.rating.count > 0 && (
+          <li className="font-semibold text-navy-800">
+            <span className="text-gold-600" aria-hidden="true">★</span> {s.rating.average.toFixed(1)} from {s.rating.count} buyer{s.rating.count === 1 ? "" : "s"} who ordered
+          </li>
+        )}
         <li className={s.phone_verified ? "text-emerald-700" : "text-muted"}>
           {s.phone_verified ? "✓ Phone number verified" : "Phone number not yet verified"}
         </li>

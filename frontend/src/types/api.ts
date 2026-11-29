@@ -1,5 +1,7 @@
 /** Shapes of the Django API answers used by the website. Keep in step with the serializers. */
 
+import type { OrderingInfo } from "@/components/orders/types";
+
 export type Paginated<T> = { count: number; next: string | null; previous: string | null; results: T[] };
 
 export type AccountType = "individual" | "business" | "agent" | "dealer";
@@ -60,12 +62,14 @@ export type ListingDetail = ListingCard & {
   photos: ListingPhoto[];
   videos: ListingVideo[];
   specifications: { key: string; label: string; value: string; field_type: string }[];
-  seller: { id: number; public_id: string; name: string; account_type: AccountType; phone_verified: boolean; member_since: string };
+  seller: { id: number; public_id: string; name: string; account_type: AccountType; phone_verified: boolean; member_since: string; rating?: { average: number; count: number } | null };
   business: { id: number; name: string; slug: string; verified: boolean; logo: string | null } | null;
   expires_at: string | null;
   advertiser_role: string;
   advertiser_role_display: string;
   disclaimer: string;
+  /** Stage 8D: set when the seller takes online orders for this advert */
+  ordering?: OrderingInfo | null;
   /** only when signed in */
   saved?: boolean;
 };

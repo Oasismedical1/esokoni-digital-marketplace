@@ -25,6 +25,7 @@ api_v1 = [
     path("", include("apps.security.urls")),  # Stage 8B: staff two-factor sign-in
     path("", include("apps.content.urls")),  # Stage 8B: banners, pages, SEO, share previews
     path("", include("apps.insights.urls")),  # Stage 8C: advert statistics, advertising sales, KPIs
+    path("", include("apps.orders.urls")),  # Stage 8D: online orders, order cards in Messages, seller ratings
 ]
 
 urlpatterns = [

@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 
 import { PageTitle } from "@/components/dashboard/DashboardShell";
+import { OrderSettingsCard } from "@/components/orders/OrderSettingsCard";
 import { AdvertForm } from "@/components/seller/AdvertForm";
 import type { OwnerListing } from "@/components/seller/types";
 import { Alert, Skeleton } from "@/components/ui";
@@ -22,6 +23,7 @@ export default function EditAdvertPage() {
     <>
       <PageTitle title="Edit advert" text={`${data.public_reference} · ${data.status_display}`} />
       <AdvertForm existing={data} />
+      <OrderSettingsCard reference={data.public_reference} />
     </>
   );
 }

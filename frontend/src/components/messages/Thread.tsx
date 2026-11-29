@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { ReportButton } from "@/components/listing-detail/Actions";
+import { OrderChatCard } from "@/components/orders/OrderChatCard";
 import { Alert, Skeleton } from "@/components/ui";
 import { routes } from "@/lib/routes";
 import { shrinkImage } from "@/lib/shrink-image";
@@ -138,6 +139,9 @@ export function Thread({ id }: { id: string }) {
         </p>
         {messages.map((m) => (
           <div key={m.id} className={m.mine ? "flex justify-end" : "flex justify-start"}>
+            {m.order ? (
+              <OrderChatCard order={m.order} body={m.body} mine={m.mine} role={data?.role ?? "buyer"} time={when(m.created_at)} />
+            ) : (
             <div className={`max-w-[80%] rounded-2xl px-3.5 py-2 text-sm shadow-card ${m.mine ? "rounded-br-sm bg-emerald-700 text-white" : "rounded-bl-sm bg-white text-ink"}`}>
               {m.images.map((src) => (
                 <a key={src} href={src} target="_blank" rel="noopener noreferrer">
@@ -148,6 +152,7 @@ export function Thread({ id }: { id: string }) {
               {m.body && <p className="whitespace-pre-line break-words">{m.body}</p>}
               <p className={`mt-0.5 text-right text-[10px] ${m.mine ? "text-white/70" : "text-muted"}`}>{when(m.created_at)}</p>
             </div>
+            )}
           </div>
         ))}
         <div ref={end} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { BarChart3, Bell, Bookmark, CreditCard, MessageCircle, Clock, Flag, Heart, Inbox, LayoutDashboard, Megaphone, MessageSquareText, PlusCircle, Settings, Store } from "lucide-react";
+import { BarChart3, Bell, Bookmark, CreditCard, MessageCircle, Clock, Flag, Heart, Inbox, LayoutDashboard, Megaphone, MessageSquareText, PackageCheck, PlusCircle, Settings, ShoppingBag, Store } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
@@ -23,6 +23,7 @@ export const DASHBOARD_NAV = [
       { href: "/dashboard/seller", label: "Selling overview", icon: BarChart3, exact: true },
       { href: "/dashboard/seller/adverts", label: "My adverts", icon: Megaphone },
       { href: "/dashboard/seller/enquiries", label: "Enquiries received", icon: Inbox },
+      { href: "/dashboard/seller/orders", label: "Orders received", icon: PackageCheck },
       { href: "/post-advertisement", label: "Post an advert", icon: PlusCircle },
     ],
   },
@@ -33,6 +34,7 @@ export const DASHBOARD_NAV = [
   {
     group: "Buying",
     items: [
+      { href: "/dashboard/buyer/orders", label: "My orders", icon: ShoppingBag },
       { href: "/dashboard/buyer/favourites", label: "Saved adverts", icon: Heart },
       { href: "/dashboard/buyer/saved-searches", label: "Saved searches", icon: Bookmark },
       { href: "/dashboard/buyer/recently-viewed", label: "Recently viewed", icon: Clock },

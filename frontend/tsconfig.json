@@ -41,6 +41,7 @@
     "_backup_*",
     "tests",
     "vitest.config.ts",
-    "scripts"
+    "scripts",
+    "vitest.config.mts"
   ]
 }

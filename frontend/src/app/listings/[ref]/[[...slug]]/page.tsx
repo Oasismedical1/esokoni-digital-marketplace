@@ -6,6 +6,7 @@ import { ReportButton, SaveButton, ShareButton, ViewTracker } from "@/components
 import { ContactPanel } from "@/components/listing-detail/ContactPanel";
 import { Gallery } from "@/components/listing-detail/Gallery";
 import { MobileContact } from "@/components/listing-detail/MobileContact";
+import { OrderBox } from "@/components/orders/OrderBox";
 import { Description, SellerCard, Specifications, Summary } from "@/components/listing-detail/Summary";
 import { Videos } from "@/components/listing-detail/Videos";
 import { ListingCard as Card, ListingGrid } from "@/components/listings/ListingCard";
@@ -68,6 +69,9 @@ export default async function ListingPage({ params }: Props) {
     { name: l.title },
   ];
   const url = `${SITE_URL}${routes.listing(l.public_reference, l.title)}`;
+  const order = l.ordering ? (
+    <OrderBox reference={l.public_reference} title={l.title} price={l.price} currency={l.currency} sellerId={l.seller.id} ordering={l.ordering} />
+  ) : null;
   const shareText = `${l.title} - ${l.price_label || formatMoney(l.price, l.currency)} on ESOKONI`;
 
   return (
@@ -83,6 +87,7 @@ export default async function ListingPage({ params }: Props) {
             <div className="lg:hidden">
               <Summary listing={l} />
             </div>
+            {order && <div className="lg:hidden">{order}</div>}
             <Specifications listing={l} />
             <Description listing={l} />
             {l.videos.length > 0 && <Videos videos={l.videos} title={l.title} />}
@@ -109,6 +114,7 @@ export default async function ListingPage({ params }: Props) {
             <div className="hidden rounded-card border border-line bg-white p-5 shadow-card lg:block">
               <Summary listing={l} />
             </div>
+            {order && <div className="hidden lg:block">{order}</div>}
             <div className="flex items-center justify-between gap-2">
               <SaveButton reference={l.public_reference} />
               <ShareButton url={url} title={l.title} text={shareText} reference={l.public_reference} />

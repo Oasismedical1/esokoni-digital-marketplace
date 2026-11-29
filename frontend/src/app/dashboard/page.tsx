@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowRight, Bell, Bookmark, CheckCircle2, Clock, Heart, MessageSquareText, Search, ShieldCheck, Store } from "lucide-react";
+import { ArrowRight, Bell, Bookmark, CheckCircle2, Clock, Heart, MessageSquareText, Search, ShieldCheck, ShoppingBag, Store } from "lucide-react";
 import Link from "next/link";
 
 import { PageTitle } from "@/components/dashboard/DashboardShell";
 import { useRecentlyViewed, useSummary } from "@/components/dashboard/hooks";
 import { ListingCard } from "@/components/listings/ListingCard";
+import { useOrdersSummary } from "@/components/orders/useOrdersSummary";
 import { Card, Skeleton } from "@/components/ui";
 import { useSession } from "@/hooks/useSession";
 import { routes } from "@/lib/routes";
@@ -19,6 +20,7 @@ export default function DashboardOverview() {
   const { user } = useSession();
   const { data: s, isLoading } = useSummary();
   const { data: recent } = useRecentlyViewed();
+  const { data: orders } = useOrdersSummary();
   const missing = s?.account.profile_missing ?? [];
   const unverified = [!s?.account.email_verified && "e-mail", !s?.account.phone_verified && "phone number"].filter(Boolean) as string[];
 
@@ -26,14 +28,21 @@ export default function DashboardOverview() {
     { label: "Saved adverts", value: s?.favourites, icon: Heart, href: routes.favourites },
     { label: "Saved searches", value: s?.saved_searches, icon: Bookmark, href: "/dashboard/buyer/saved-searches" },
     { label: "Enquiries sent", value: s?.inquiries.sent_as_buyer, icon: MessageSquareText, href: "/dashboard/buyer/enquiries" },
-    { label: "Unread notifications", value: s?.unread_notifications, icon: Bell },
+    { label: "Unread notifications", value: s?.unread_notifications, icon: Bell, href: "/notifications" },
+    // Stage 9.12: open orders - those you placed plus new ones waiting for you as a seller
+    {
+      label: orders?.seller_new ? `My orders · ${orders.seller_new} new to answer` : "My orders",
+      value: orders ? orders.buyer_open + orders.seller_open : undefined,
+      icon: ShoppingBag,
+      href: orders?.seller_new ? "/dashboard/seller/orders" : "/dashboard/buyer/orders",
+    },
   ];
 
   return (
     <>
       <PageTitle title={`${greeting()}, ${user?.first_name || "there"}`} text="Everything you are buying and following on ESOKONI, in one place." />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
         {tiles.map(({ label, value, icon: Icon, href }) => {
           const body = (
             <>

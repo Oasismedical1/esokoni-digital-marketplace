@@ -126,6 +126,15 @@ def _primary_photo(listing):
     return photos[0] if photos else None
 
 
+def _seller_rating(user):
+    """Stage 8D: average stars from buyers who received an order, or None."""
+    try:
+        from apps.orders.services import rating_for
+    except ImportError:
+        return None
+    return rating_for(user)
+
+
 class ListingCardSerializer(serializers.ModelSerializer):
     """Compact form used in search results and grids."""
     category = serializers.SerializerMethodField()
@@ -184,12 +193,13 @@ class ListingDetailSerializer(ListingCardSerializer):
     advertiser_role_display = serializers.CharField(source="get_advertiser_role_display", read_only=True)
     disclaimer = serializers.SerializerMethodField()
     videos = serializers.SerializerMethodField()
+    ordering = serializers.SerializerMethodField()
 
     class Meta(ListingCardSerializer.Meta):
         fields = ListingCardSerializer.Meta.fields + [
             "description", "quantity", "condition_display", "district", "town", "locality",
             "location_text", "photos", "videos", "specifications", "seller", "business", "expires_at",
-            "advertiser_role", "advertiser_role_display", "disclaimer"]
+            "advertiser_role", "advertiser_role_display", "disclaimer", "ordering"]
 
     video_statuses = ("approved",)
 
@@ -213,7 +223,8 @@ class ListingDetailSerializer(ListingCardSerializer):
         name = (profile.display_name if profile and profile.display_name else "") or u.first_name or "Seller"
         from apps.sellers.models import public_id_for
         return {"id": u.id, "public_id": str(public_id_for(u)), "name": name, "account_type": u.account_type,
-                "phone_verified": u.phone_verified, "member_since": u.date_joined}
+                "phone_verified": u.phone_verified, "member_since": u.date_joined,
+                "rating": _seller_rating(u)}
 
     def get_business(self, obj):
         b = obj.business
@@ -221,6 +232,14 @@ class ListingDetailSerializer(ListingCardSerializer):
             return None
         return {"id": b.id, "name": b.name, "slug": b.slug, "verified": b.status == BusinessStatus.VERIFIED,
                 "logo": _abs(self.context.get("request"), b.logo)}
+
+    def get_ordering(self, obj):
+        """Stage 8D: what the "Order now" box needs, or None when the advert takes no orders."""
+        try:
+            from apps.orders.services import public_settings
+        except ImportError:
+            return None
+        return public_settings(obj)
 
     def get_disclaimer(self, obj):
         parts = []
