@@ -121,8 +121,9 @@ class OrderSettingsSerializer(serializers.ModelSerializer):
         get = lambda k: attrs.get(k, getattr(inst, k) if inst else None)  # noqa: E731
         listing = self.context["listing"]
         if get("accepts_orders"):
-            if listing.listing_type not in services.ORDERABLE_TYPES:
-                raise serializers.ValidationError({"accepts_orders": "Online orders are for items for sale."})
+            if not services.orderable(listing):
+                raise serializers.ValidationError({"accepts_orders": "Online orders are for goods for sale - not for "
+                                                   "property, vehicles, jobs, services or rentals."})
             if not (get("pickup") or get("delivery")):
                 raise serializers.ValidationError({"pickup": "Offer pickup, delivery or both."})
         return attrs

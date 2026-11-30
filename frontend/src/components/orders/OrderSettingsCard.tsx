@@ -27,7 +27,7 @@ export function OrderSettingsCard({ reference }: { reference: string }) {
     return (
       <Card className="mt-6 p-5 text-sm text-muted">
         <p className="flex items-center gap-2 font-bold text-navy-800"><ShoppingBag className="size-4" aria-hidden="true" /> Online orders</p>
-        <p className="mt-1">Online orders are for items for sale. Buyers contact you for rentals, services and other adverts.</p>
+        <p className="mt-1">Online orders are for goods for sale. For property and land, vehicles, jobs, services and rentals, buyers contact you instead.</p>
       </Card>
     );
   }
@@ -63,7 +63,7 @@ export function OrderSettingsCard({ reference }: { reference: string }) {
     <Card className="mt-6 space-y-4 p-5">
       <div>
         <h2 className="flex items-center gap-2 text-lg font-bold text-navy-800"><ShoppingBag className="size-5 text-emerald-700" aria-hidden="true" /> Online orders</h2>
-        <p className="text-sm text-muted">Let buyers order this item. Orders arrive in your ESOKONI Messages; the buyer pays you on pickup or delivery.</p>
+        <p className="text-sm text-muted">On by default for goods, with pickup. Orders arrive in your ESOKONI Messages; the buyer pays you on pickup or delivery. Untick to switch orders off for this advert.</p>
       </div>
       <label className="flex items-center gap-3 font-semibold text-navy-800">
         <input suppressHydrationWarning type="checkbox" checked={form.accepts_orders} onChange={(e) => set("accepts_orders", e.target.checked)} className="size-5 accent-emerald-700" />

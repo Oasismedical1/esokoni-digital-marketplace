@@ -342,3 +342,9 @@ ESOKONI_ORDERS_PER_DAY = config("ESOKONI_ORDERS_PER_DAY", default=10, cast=int) 
 ESOKONI_ORDER_AUTO_CANCEL_DAYS = config("ESOKONI_ORDER_AUTO_CANCEL_DAYS", default=3, cast=int)  # unanswered orders close
 ESOKONI_ORDER_AUTO_COMPLETE_DAYS = config("ESOKONI_ORDER_AUTO_COMPLETE_DAYS", default=7, cast=int)  # handed over -> received
 # --- end Stage 8D ---
+
+# --- ESOKONI legal details ---
+ESOKONI_ADDRESS = config("ESOKONI_ADDRESS", default="")              # physical address shown in the policies
+ESOKONI_SUPPORT_EMAIL = config("ESOKONI_SUPPORT_EMAIL", default="")  # complaints and privacy requests
+ESOKONI_SUPPORT_PHONE = config("ESOKONI_SUPPORT_PHONE", default="")
+# --- end legal details ---

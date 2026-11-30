@@ -38,14 +38,25 @@ class OrderTests(ESOKONITestCase):
         data.update(extra)
         return self.client.post(f"{API}/orders/", data, format="json")
 
-    def test_no_orders_until_the_seller_switches_them_on(self):
-        r = self.client.get(f"{API}/listings/{self.ref}/")
-        self.assertIsNone(r.data["ordering"])
-        self.assertEqual(self._order().status_code, 400)
-        self._enable()
+    def test_goods_take_orders_by_default_property_never(self):
         r = self.client.get(f"{API}/listings/{self.ref}/")
         self.assertEqual(r.data["ordering"]["max_quantity"], 3)
-        self.assertTrue(r.data["ordering"]["delivery"])
+        self.assertEqual((r.data["ordering"]["pickup"], r.data["ordering"]["delivery"]), (True, False))
+        root = make_category("Land & Property")
+        sub = make_category("Agricultural", parent=root)
+        land = make_listing(self.seller, sub, status="published", title="5 acres in Serere", price=25000000,
+                            price_type="negotiable", quantity=1)
+        self.assertIsNone(self.client.get(f"{API}/listings/{land.public_reference}/").data["ordering"])
+        self.login(self.seller)
+        r = self.client.patch(f"{API}/orders/settings/{land.public_reference}/", {"accepts_orders": True}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertFalse(self.client.get(f"{API}/orders/settings/{land.public_reference}/").data["orderable"])
+        # the seller can switch orders off for a goods advert
+        r = self.client.patch(f"{API}/orders/settings/{self.ref}/", {"accepts_orders": False}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        self.logout()
+        self.assertIsNone(self.client.get(f"{API}/listings/{self.ref}/").data["ordering"])
+        self.assertEqual(self._order().status_code, 400)
 
     def test_only_the_seller_edits_settings_and_stock(self):
         self.login(self.buyer)

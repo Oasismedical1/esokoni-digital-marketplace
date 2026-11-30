@@ -58,8 +58,43 @@ def is_buyer(order, user):
 
 # ---------------------------------------------------------------- settings per advert
 
+# Words in a category name that mean "no online orders": property, vehicles, jobs, services, rentals.
+NO_ORDER_WORDS = {
+    "property", "properties", "real", "estate", "land", "lands", "plot", "plots", "house", "houses", "housing",
+    "apartment", "apartments", "rental", "rentals", "rent", "vehicle", "vehicles", "car", "cars", "motorcycle",
+    "motorcycles", "motorbike", "motorbikes", "boda", "truck", "trucks", "lorry", "lorries", "tractor", "tractors",
+    "job", "jobs", "vacancy", "vacancies", "service", "services",
+}
+
+
+def _words(text):
+    return set(re.findall(r"[a-z]+", (text or "").lower()))
+
+
+def category_allows_orders(category):
+    """False for property, land, vehicles, jobs, services and rentals (the category or any parent)."""
+    stop = set(_setting("ESOKONI_NO_ORDER_WORDS", NO_ORDER_WORDS))
+    seen = 0
+    while category is not None and seen < 6:
+        if (_words(category.name) | _words(category.slug.replace("-", " "))) & stop:
+            return False
+        category = category.parent
+        seen += 1
+    return True
+
+
+def orderable(listing):
+    """Items for sale in goods categories can take online orders."""
+    return listing.listing_type in ORDERABLE_TYPES and category_allows_orders(listing.category)
+
+
 def settings_for(listing):
-    return OrderSettings.objects.filter(listing=listing).first() or OrderSettings(listing=listing)
+    """The seller's saved choice, or the default: ON (pickup) for goods, OFF for everything else."""
+    saved = OrderSettings.objects.filter(listing=listing).first()
+    if saved:
+        return saved
+    return OrderSettings(listing=listing, accepts_orders=bool(_setting("ESOKONI_ORDERS_DEFAULT_ON", True)) and orderable(listing),
+                         pickup=True, delivery=False)
 
 
 def public_settings(listing):
@@ -67,8 +102,8 @@ def public_settings(listing):
     try:
         s = listing.order_settings
     except OrderSettings.DoesNotExist:
-        return None
-    if not (s.accepts_orders and listing.listing_type in ORDERABLE_TYPES and listing.quantity > 0
+        s = settings_for(listing)
+    if not (s.accepts_orders and orderable(listing) and listing.quantity > 0
             and listing.is_live and (s.pickup or s.delivery)):
         return None
     return {
@@ -145,7 +180,7 @@ def place_order(buyer, listing, *, quantity, fulfilment, phone, district=None, a
     except chat.MessagingError as exc:
         raise OrderError(str(exc))
 
-    s = listing.order_settings
+    s = settings_for(listing)
     with transaction.atomic():
         order = Order.objects.create(
             listing=listing, business=listing.business, buyer=buyer, seller=listing.seller, conversation=conv,

@@ -121,7 +121,7 @@ def order_settings(request, ref):
     if request.method == "GET":
         data = OrderSettingsSerializer(current).data
         data["in_stock"] = listing.quantity
-        data["orderable"] = listing.listing_type in services.ORDERABLE_TYPES
+        data["orderable"] = services.orderable(listing)
         return Response(data)
     ser = OrderSettingsSerializer(current, data=request.data, partial=request.method == "PATCH",
                                   context={"listing": listing})
@@ -133,7 +133,7 @@ def order_settings(request, ref):
         listing.save(update_fields=["quantity", "updated_at"])
     data = OrderSettingsSerializer(obj).data
     data["in_stock"] = listing.quantity
-    data["orderable"] = listing.listing_type in services.ORDERABLE_TYPES
+    data["orderable"] = services.orderable(listing)
     return Response(data)
 
 
